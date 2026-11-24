@@ -25,7 +25,7 @@ launch_one() {
 			--device=/dev/fuse \
 			--cap-add=SYS_PTRACE \
 			--cap-add SYS_ADMIN \
-			--tmpfs /tmp \
+			--tmpfs /tmp:exec \
 			--tmpfs /cvmfs \
 			--tmpfs /var/spool/cvmfs \
 			--security-opt seccomp=unconfined \
