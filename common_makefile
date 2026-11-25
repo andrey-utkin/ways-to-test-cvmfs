@@ -46,7 +46,7 @@ default: tests.done
 
 .PHONY: debug
 debug:
-	head -n1 ../../../_distros/${MY_DISTRO}/*erfile | sed s/:/_/ | grep "^FROM .*${MY_DISTRO}$$"
+	head -n1 ../../../_distros/${MY_DISTRO}/Containerfile | sed s/:/_/ | grep "^FROM .*${MY_DISTRO}$$"
 	@#echo ${MY_DISTRO}
 	@#echo ${ENGINE}
 	@#echo ${FLAVOUR}
@@ -99,12 +99,12 @@ lint-fix: build.done
 .PHONY: builder.image.remake
 builder.image.remake:
 	# You may want to do OPTS=--no-cache
-	cd ../../../_distros/${MY_DISTRO} && ${ENGINE} build --network host . --tag "${IMAGE_NAME}" -f *erfile ${OPTS}
+	cd ../../../_distros/${MY_DISTRO} && ${ENGINE} build --network host . --tag "${IMAGE_NAME}" -f Containerfile ${OPTS}
 	touch builder.image.done
 
-builder.image.done:
+builder.image.done: ../../../_distros/${MY_DISTRO}/Containerfile
 	if [[ ${ENGINE} == podman ]] && ! grep -q 'options overlay .*index=off' /etc/modprobe.d/overlay.conf; then echo "With podman, you may see errors like 'overlayfs: failed to verify upper' unless you use 'index=off' option with 'overlay' kernel module, see https://docs.oracle.com/en/operating-systems/uek/6/relnotes6.0/31025483.html"; fi
-	[ "${MY_DISTRO}" = archlinux ] || head -n1 ../../../_distros/${MY_DISTRO}/*erfile | sed s/:/_/ | grep "^FROM .*${MY_DISTRO}$$"
+	[ "${MY_DISTRO}" = archlinux ] || head -n1 ../../../_distros/${MY_DISTRO}/Containerfile | sed s/:/_/ | grep "^FROM .*${MY_DISTRO}$$"
 	${ENGINE} inspect "${IMAGE_NAME}" || ${MAKE} builder.image.remake
 	touch $@
 
