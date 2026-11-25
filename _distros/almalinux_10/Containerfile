@@ -23,6 +23,7 @@ RUN dnf install -y \
 	fuse-common \
 	fuse-devel \
 	fuse-libs \
+	fuse-overlayfs \
 	fuse3 \
 	fuse3-devel \
 	fuse3-libs \

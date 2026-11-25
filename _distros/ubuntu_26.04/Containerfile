@@ -27,6 +27,7 @@ RUN apt install -y \
 	e2fsprogs \
 	equivs \
 	findutils \
+	fuse-overlayfs \
 	fuse3 \
 	g++ \
 	gawk \
