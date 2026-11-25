@@ -66,11 +66,6 @@ wipe-build-image:
 	${ENGINE} image untag ${BUILD_IMAGE_NAME} || true
 	rm -f build.done build-*.done
 
-.PHONY: wipe-image-tags
-wipe-image-tags:
-	#${ENGINE} image ls ${FLAVOUR}:${MY_DISTRO}'*' | xargs -I {} printf ${ENGINE} image untag {}
-	${ENGINE} image ls --format="{{.Id}}" ${FLAVOUR}:${MY_DISTRO}'*' | xargs -I {} printf aaaa {}
-
 .PHONY: wipe-build-except-externals
 wipe-build-except-externals: wipe-build-image
 	cd cvmfs && git clean -dxf --exclude /externals --exclude /externals_build* --exclude /externals_install*
