@@ -954,7 +954,7 @@ ci.%.done: build.done cvmfs/test/src/%/main
 	       ../../../one-ci-test.sh $* &> $@.wip; echo $$? > $@.exitcode
 	@mv $@.wip $@
 	@if [[ -f ci.$*.PASSED ]]; then echo -n .; else echo -n X; fi
-	if ! [[ -f ci.$*.PASSED ]]; then exit 1; fi
+	@if ! [[ -f ci.$*.PASSED ]]; then exit 1; fi
 
 POOLED_CI_PRINT_LINES ?= 1
 pooled.ci.%.done: build.done cvmfs/test/src/%/main
@@ -969,7 +969,7 @@ pooled.ci.%.done: build.done cvmfs/test/src/%/main
 	else \
 		if [[ -f pooled.ci.$*.PASSED ]]; then echo -n .; else echo -n X; fi; \
 	fi
-	if ! [[ -f pooled.ci.$*.PASSED ]]; then exit 1; fi
+	@if ! [[ -f pooled.ci.$*.PASSED ]]; then exit 1; fi
 
 .PHONY: pooled.ci.clean
 pooled.ci.clean: pool-teardown
@@ -1118,13 +1118,13 @@ pooled.s3_ci.%.done: build.done cvmfs/test/src/%/main
 	else \
 		if [[ -f pooled.s3_ci.$*.PASSED ]]; then echo -n .; else echo -n X; fi; \
 	fi
-	if ! [[ -f pooled.s3_ci.$*.PASSED ]]; then \
+	@if ! [[ -f pooled.s3_ci.$*.PASSED ]]; then \
 		if grep ^0 $@.exitcode; then \
 			echo 'Main job exit code ignored failed tests'; \
 			exit 1; \
 		fi; \
 	fi
-	(echo -n 'exit '; cat $@.exitcode) | bash
+	@(echo -n 'exit '; cat $@.exitcode) | bash
 
 .PHONY: pooled.s3_ci.teardown
 pooled.s3_ci.teardown:
