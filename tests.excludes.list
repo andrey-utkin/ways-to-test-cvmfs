@@ -19,6 +19,7 @@
 685-mkfs_proxy
 693-resetafter
 699-servermount
+700-overlayfs_validation
 802-repository_gateway_nested_catalogs
 808-repository-gateway_watchdog
 814-expired_lease
