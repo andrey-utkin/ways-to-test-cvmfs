@@ -103,19 +103,19 @@ builder.image.done: ../../../_distros/${MY_DISTRO}/Containerfile
 	${ENGINE} inspect "${IMAGE_NAME}" || ${MAKE} builder.image.remake
 	touch $@
 
-cvmfs/cvmfs/cvmfs.cc:
+cvmfs/.git/index:
 	git clone ${GIT_ORIGIN} --branch ${GIT_BRANCH} --reference-if-able ${LOCAL_GIT_STORE} --dissociate cvmfs
 
 .PHONY: git-fetch-reset
-git-fetch-reset: cvmfs/cvmfs/cvmfs.cc wipe-build-image
+git-fetch-reset: cvmfs/.git/index wipe-build-image
 	cd cvmfs \
 	&& git fetch origin \
 	&& git stash \
 	&& git checkout ${GIT_BRANCH} \
 	&& git reset --hard origin/${GIT_BRANCH} \
-	&& touch cvmfs/cvmfs.cc \
+	&& touch .git/index \
 	;
-	# we end by touching cvmfs/cvmfs/cvmfs.cc because it's tracked as dependency on source code in testing targets
+	# we end by touching cvmfs/.git/index because it's tracked as dependency on source code in testing targets
 
 .PHONY: rr-git-fetch-reset
 rr-git-fetch-reset: rr/CMakeLists.txt
@@ -131,7 +131,7 @@ CMAKE_COMPILER_OPTS ?= -DCMAKE_C_COMPILER=/usr/bin/clang -DCMAKE_CXX_COMPILER=/u
 MAKE_JOBSERVER_DECL := --jobserver-auth=fifo:/tmp/jobserver
 BUILD_MAKE_CONCUR_OPTS := $(shell if [[ ${MY_DISTRO} =~ centos_9|rockylinux_8|almalinux_8|almalinux_9|ubuntu_24.04 ]]; then echo "-j${NPROC} -l${LOAD}"; else echo ${MAKE_JOBSERVER_DECL}; fi)
 
-build.done: builder.image.done cvmfs/cvmfs/cvmfs.cc ../../../iplocation.mmdb
+build.done: builder.image.done cvmfs/.git/index ../../../iplocation.mmdb
 	if ! [[ $${MAKEFLAGS} =~ -j ]]; then echo "Set concurrency parameters! --jobs (-j), --load-average (-l)."; exit 1; fi
 	mkdir -p cvmfs/build
 	mkdir -p "${GO_PKG_MOD_IN_HOST}"
@@ -258,7 +258,7 @@ tests.update.or-rerun:
 tests.monitor:
 	while true; do ${MAKE} tests.update.incremental || exit $$?; sleep 5m; done
 
-rr.build.done: builder.image.done cvmfs/cvmfs/cvmfs.cc build.done ../../../cvmfs2-rr
+rr.build.done: builder.image.done cvmfs/.git/index build.done ../../../cvmfs2-rr
 	${ENGINE} stop --time 0 "${CONTAINER_NAME}" || true
 	${ENGINE} rm "${CONTAINER_NAME}" || true
 	${ENGINE} tag "${BUILD_IMAGE_NAME}" "${BUILD_IMAGE_NAME}".pre-rr.$(shell date +%F_%H%M%S)
@@ -347,7 +347,7 @@ franken.build.done: build.done
 	${ENGINE} commit "${CONTAINER_NAME}" "${FRANKEN_BUILD_IMAGE_NAME}"
 	touch $@
 
-packaged-install-deb.done: builder.image.done cvmfs/cvmfs/cvmfs.cc
+packaged-install-deb.done: builder.image.done cvmfs/.git/index
 	echo ${MY_DISTRO} | grep 'ubuntu\|debian'
 	mkdir -p "${GO_PKG_MOD_IN_HOST}"
 	${ENGINE} stop --time 0 "${CONTAINER_NAME}" || true
@@ -625,8 +625,8 @@ unittests-fast.with-systemd.done: build.done
 
 UNITTESTS_FAILING_UNDER_ACT := T_Dns.CaresResolverSearchDomainSlow:T_Util.ManagedExecExecuteBinaryDoubleFork
 ACT_PLATFORM_OPTS ?= -P ubuntu-latest=docker.io/catthehacker/ubuntu:full-latest
-cvmfs/.github/workflows/%.yaml: cvmfs/cvmfs/cvmfs.cc
-cvmfs/.github/workflows/%.yml: cvmfs/cvmfs/cvmfs.cc
+cvmfs/.github/workflows/%.yaml: cvmfs/.git/index
+cvmfs/.github/workflows/%.yml: cvmfs/.git/index
 %.act.done: cvmfs/.github/workflows/%
 	# Likes a pristine workcopy, fails if finds locally-produced CMakeCache
 	export DOCKER_HOST=${DOCKER_HOST} && \
@@ -636,7 +636,7 @@ cvmfs/.github/workflows/%.yml: cvmfs/cvmfs/cvmfs.cc
 	act --rebuild=false --pull=false ${ACT_PLATFORM_OPTS}  --verbose=true --detect-event=true --artifact-server-path=$${ARTIFACTS_DIR} --privileged --workflows=.github/workflows/$* |& tee ../$@.wip
 	mv $@.wip $@
 
-unprotected.act.done: cvmfs/cvmfs/cvmfs.cc
+unprotected.act.done: cvmfs/.git/index
 	getent passwd runner || useradd -m runner
 	test -e /etc/sudoers.d/99-act || echo 'runner ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/99-act
 	which node
@@ -644,7 +644,7 @@ unprotected.act.done: cvmfs/cvmfs/cvmfs.cc
 	&& sudo -u runner git config --global --add safe.directory "$${PWD}" \
 	&& sudo -u runner DOCKER_HOST=${DOCKER_HOST} act --rebuild=false --pull=false  --verbose=false --detect-event=true --artifact-server-path="$${PWD}"/artifacts --workflows=.github/workflows/ways-to-test-cvmfs.yml -P self-hosted=-self-hosted --local-repository=andrey-utkin/ways-to-test-cvmfs=/usr/local/src/ways-to-test-cvmfs
 
-all.act.done: cvmfs/cvmfs/cvmfs.cc
+all.act.done: cvmfs/.git/index
 	# Likes a pristine workcopy, fails if finds locally-produced CMakeCache
 	export DOCKER_HOST=${DOCKER_HOST} && \
 	ARTIFACTS_DIR=${PWD}/artifacts; \
@@ -1331,7 +1331,7 @@ ci.sh.done:
 	       POOLSIZE=${POOLSIZE} \
 	       ../../../../ci.sh; RC=$?; echo $${RC} > $@.exitcode; touch $@; exit $${RC}
 
-tests.list: cvmfs/cvmfs/cvmfs.cc ../../../list-active-e2e-tests.ci_ubuntu
+tests.list: cvmfs/.git/index ../../../list-active-e2e-tests.ci_ubuntu
 	ls cvmfs/test/src > $@.all-existing
 	(cd cvmfs && ../../../../list-active-tests.ci_ubuntu) > $@.selected
 	# harness level (ways-to-test) exclusions
@@ -1356,7 +1356,7 @@ tests.list: cvmfs/cvmfs/cvmfs.cc ../../../list-active-e2e-tests.ci_ubuntu
 	cat $@.selected | grep -v --file=$$PF1 --file=$$PF2 --file=$$PF3 > $@.wip
 	mv $@.wip $@
 
-s3_tests.all.list: cvmfs/cvmfs/cvmfs.cc ../../../list-active-tests.s3_ci
+s3_tests.all.list: cvmfs/.git/index ../../../list-active-tests.s3_ci
 	ls cvmfs/test/src > $@.all-existing
 	(cd cvmfs && FILTER_QUICK=0 ../../../../list-active-tests.s3_ci) > $@.selected
 	# harness level (ways-to-test) exclusions
@@ -1381,7 +1381,7 @@ s3_tests.all.list: cvmfs/cvmfs/cvmfs.cc ../../../list-active-tests.s3_ci
 	cat $@.selected | grep -v --file=$$PF1 --file=$$PF2 --file=$$PF3 > $@.wip
 	mv $@.wip $@
 
-s3_tests.quick.list: cvmfs/cvmfs/cvmfs.cc ../../../list-active-tests.s3_ci
+s3_tests.quick.list: cvmfs/.git/index ../../../list-active-tests.s3_ci
 	ls cvmfs/test/src > $@.all-existing
 	(cd cvmfs && FILTER_QUICK=1 ../../../../list-active-tests.s3_ci) > $@.selected
 	# harness level (ways-to-test) exclusions
