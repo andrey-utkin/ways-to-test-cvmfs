@@ -127,6 +127,23 @@ tests.monitor:
 	set -e; \
 	while true; do ${MAKE} ${TESTS_MONITOR_LOOP_GOAL}; sleep 5m; done
 
+BUILD_J ?= $(shell qalc --terse "$$(nproc) * 2")
+BUILD_L ?= $(shell qalc --terse "$$(nproc) * 4")
+TESTS_J ?= $(shell qalc --terse "max($$(nproc) / 4, 1)")
+TESTS_L ?= $(shell nproc)
+TESTS_POOLSIZE ?= 4
+.PHONY: tests.while-pass
+tests-extended.while-pass:
+	set -euo pipefail; \
+	> ${FLAVOUR}.tests.while-pass.i.log; \
+	while true; do \
+		echo "$$(date)    LOAD $$(cat /proc/loadavg)" >> ${FLAVOUR}.$@.i.log; \
+		${MAKE} -j${BUILD_J} -l${BUILD_L} tests.clean; \
+		${MAKE} -j${BUILD_J} -l${BUILD_L} build.update; \
+		make tests-extended.done -j${TESTS_J} -l${TESTS_L} POOLSIZE=${TESTS_POOLSIZE} | tee ${FLAVOUR}.tests-extended.out; \
+		if (shopt -s failglob; : ${FLAVOUR}/*/*/*.FAILED); then exit 1; fi; \
+	done
+
 .PHONY: tests.monitor.vanilla
 tests.monitor.vanilla:
 	export BUILD_UPDATE_POLICY SUBDIRS="${SUBDIRS_VANILLA}"; \
