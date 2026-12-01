@@ -194,7 +194,8 @@ build.report:
 	     GOALS=build.done DESCR="build $${HASH}" ${MAKE} report-make
 
 # incremental, clean, both
-BUILD_UPDATE_POLICY ?= incremental
+#BUILD_UPDATE_POLICY ?= incremental
+BUILD_UPDATE_POLICY ?= clean
 
 .PHONY: is-build-up-to-date
 is-build-up-to-date:
