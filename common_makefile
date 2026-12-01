@@ -1013,7 +1013,7 @@ pooled.ci.rr-replay-all.done:
 	set -e; \
 	cd container-pool || exit 0; \
 	for dir in booting available taken; do \
-		pushd $${dir}; \
+		pushd $${dir} || continue; \
 		shopt -s nullglob; \
 		for x in *; do \
 			echo -n $${x} | grep '^[0-9a-f]\{64\}$$'; \
@@ -1030,7 +1030,7 @@ pool-teardown:
 	cd container-pool || exit 0; \
 	touch terminate; \
 	for dir in booting available taken; do \
-		pushd $${dir}; \
+		pushd $${dir} || continue; \
 		shopt -s nullglob; \
 		for x in *; do \
 			echo -n $${x} | grep '^[0-9a-f]\{64\}$$'; \
@@ -1132,10 +1132,10 @@ pooled.s3_ci.teardown:
 	rm -f pooled.s3_ci.pool-boot.done
 	set -x; \
 	set -e; \
-	cd s3-env-pool || exit 0; \
+	pushd s3-env-pool || exit 0; \
 	touch terminate; \
 	for dir in booting available taken; do \
-		pushd $${dir}; \
+		pushd $${dir} || continue; \
 		shopt -s nullglob; \
 		for x in *; do \
 			original_COMPOSE_FILE=$${PWD}/$${x}/compose.yml \
@@ -1145,7 +1145,8 @@ pooled.s3_ci.teardown:
 			rm -f ../../cvmfs/test/common/container/s3-integration/$${x}.yml; \
 		done; \
 		popd; \
-	done
+	done; \
+	popd
 	rm -rf s3-env-pool
 
 pooled.s3_ci.done: build.done pooled.s3_ci.setup ${S3_TESTS_LIST}
