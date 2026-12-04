@@ -135,7 +135,7 @@ TESTS_POOLSIZE ?= 4
 .PHONY: tests.while-pass
 tests-extended.while-pass:
 	set -euo pipefail; \
-	> ${FLAVOUR}.tests.while-pass.i.log; \
+	> ${FLAVOUR}.$@.i.log; \
 	while true; do \
 		echo "$$(date)    LOAD $$(cat /proc/loadavg)" >> ${FLAVOUR}.$@.i.log; \
 		${MAKE} -j${BUILD_J} -l${BUILD_L} tests.clean; \
