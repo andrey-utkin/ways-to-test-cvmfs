@@ -6,9 +6,9 @@ DIRNAME = $(shell basename $$PWD)
 UPDIRNAME = $(shell basename $(shell readlink -f ..))
 UPUPDIRNAME = $(shell basename $(shell readlink -f ../..))
 # does not match Docker's base image name, no colon
-MY_DISTRO := ${DIRNAME}
+MY_DISTRO ?= ${DIRNAME}
 # docker or podman
-ENGINE := ${UPDIRNAME}
+ENGINE ?= ${UPDIRNAME}
 DOCKER_HOST ?= unix:///var/run/${ENGINE}/${ENGINE}.sock
 COMPOSE := ${ENGINE}-compose
 NETWORK ?= $(shell if [[ ${ENGINE} == podman ]]; then echo --network=private; else echo --network=bridge; fi)
